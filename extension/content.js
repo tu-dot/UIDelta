@@ -184,6 +184,9 @@
       this.previewNextButton = this.shadow.querySelector("[data-action='preview-next']");
       this.descriptionInput = this.shadow.querySelector(".description-input");
       this.resultInput = this.shadow.querySelector(".result-input");
+      this.handoffTargetInput = this.shadow.querySelector(".handoff-target-input");
+      this.handoffScopeInput = this.shadow.querySelector(".handoff-scope-input");
+      this.handoffAcceptanceInput = this.shadow.querySelector(".handoff-acceptance-input");
       this.descriptionImages = this.shadow.querySelector(".description-images");
       this.descriptionImageInput = this.shadow.querySelector(".description-image-input");
       this.evidenceStrip = this.shadow.querySelector(".evidence-strip");
@@ -275,6 +278,9 @@
         this.persistTabContext();
       });
       this.resultInput?.addEventListener("input", () => this.persistTabContext());
+      this.handoffTargetInput?.addEventListener("input", () => this.persistTabContext());
+      this.handoffScopeInput?.addEventListener("change", () => this.persistTabContext());
+      this.handoffAcceptanceInput?.addEventListener("input", () => this.persistTabContext());
       this.descriptionInput.addEventListener("paste", (event) => this.pasteComposerImages(event, "description"));
       this.resultInput?.addEventListener("paste", (event) => this.pasteComposerImages(event, "result"));
       this.descriptionImageInput?.addEventListener("change", () => this.addReferenceImages(this.descriptionImageInput.files, "description"));
@@ -468,7 +474,12 @@
         "      <div class='composer-scroll'>",
         "      <div class='composer-head'><div class='composer-topline'><span class='composer-id'>UI-001</span><button class='capture-state' data-action='retry-capture' type='button' disabled>正在保存证据</button></div><p class='composer-element'>未选择元素</p><p class='composer-compare'>未绑定设计</p><div class='composer-diffs' hidden></div></div>",
         "      <div class='evidence-strip' aria-label='已截取证据'></div><div class='field'><span class='field-label' id='uidelta-description-label'>问题描述</span><div class='rich-input'><textarea class='description-input' aria-labelledby='uidelta-description-label' aria-describedby='uidelta-composer-error' placeholder='描述发现的问题，也可粘贴图片'></textarea><div class='reference-list description-images'></div><label class='description-upload'>添加图片<input class='description-image-input' type='file' accept='image/*' multiple></label></div></div>",
-        "      <div class='field'><span class='field-label' id='uidelta-result-label'>结果参考</span><div class='rich-input'><textarea class='description-input result-input' aria-labelledby='uidelta-result-label' placeholder='描述期望效果，也可粘贴参考图'></textarea><div class='reference-list result-images'></div><label class='description-upload'>添加图片<input class='reference-image-input' type='file' accept='image/*' multiple></label></div></div>",
+        "      <fieldset class='composer-handoff'><legend>交付说明（选填）</legend>",
+        "        <div class='handoff-target-row'><label class='field'><span class='field-label'>修改对象</span><input class='handoff-input handoff-target-input' type='text' placeholder='如：卡片容器' maxlength='500'></label>",
+        "        <label class='field'><span class='field-label'>改动范围</span><select class='handoff-input handoff-scope-input'><option value=''>请选择</option><option value='instance'>单个对象</option><option value='page'>当前页面</option><option value='global'>全局</option></select></label></div>",
+        "        <div class='field'><span class='field-label' id='uidelta-result-label'>期望结果</span><div class='rich-input'><textarea class='description-input result-input' aria-labelledby='uidelta-result-label' placeholder='如：内边距从 8px 改为 16px'></textarea><div class='reference-list result-images'></div><label class='description-upload'>添加参考图<input class='reference-image-input' type='file' accept='image/*' multiple></label></div></div>",
+        "        <label class='field'><span class='field-label'>验收条件</span><textarea class='handoff-input handoff-acceptance-input' placeholder='如：切换标签页时，抽屉宽度保持稳定' maxlength='2000' rows='2'></textarea></label>",
+        "      </fieldset>",
         this.composerChoicesMarkup(),
         "      <p class='composer-error' id='uidelta-composer-error' role='alert'></p></div><div class='composer-actions'><button class='ghost-button' data-action='cancel-composer'>返回走查</button><button class='primary-button' data-action='save-issue'>保存并继续</button></div>",
         "    </section>",
@@ -733,6 +744,14 @@
         .composer-view .rich-input:focus-within { border-color:var(--ud-focus); box-shadow:0 0 0 2px var(--ud-focus-soft); }
         .composer-view .rich-input textarea { border:0!important; box-shadow:none!important; outline:0!important; resize:vertical; }
         .composer-view .result-input { min-height:64px; height:64px; }
+        .composer-handoff { min-width:0; margin:8px 0 0; padding:2px 0 0; border:0; border-top:1px solid var(--ud-border); }
+        .composer-handoff legend { padding:0 8px 0 0; color:var(--ud-text); font:600 11px/1.5 var(--ud-font); }
+        .handoff-target-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(76px,.75fr); gap:8px; }
+        .handoff-target-row .field { min-width:0; }
+        .handoff-input { display:block; width:100%; min-width:0; min-height:32px; padding:6px 8px; border:1px solid var(--ud-border); border-radius:12px; background:var(--ud-elevated); color:var(--ud-text); font:12px/1.5 var(--ud-font); }
+        .handoff-input::placeholder { color:var(--ud-text-muted); }
+        .handoff-input:focus-visible { border-color:var(--ud-focus); outline:2px solid var(--ud-focus-soft); outline-offset:1px; }
+        .handoff-acceptance-input { resize:vertical; }
         .composer-view .rich-input .reference-list { padding:0 6px 6px; }
         .composer-view .rich-input .description-upload { margin:0 6px; min-height:22px; height:22px; padding:0 4px; border:0; background:transparent; font-weight:400; }
         .composer-view .description-upload { min-height:28px; height:28px; margin-top:8px; padding:0 8px; border-radius:6px; font-size:11px; }
@@ -1041,8 +1060,11 @@
     composerTabSnapshot() {
       const composer = this.composer;
       if (!composer?.issue) return null;
-      if (composer.formReady) composer.issue.description = this.descriptionInput?.value ?? composer.issue.description ?? "";
-      if (composer.formReady) composer.issue.resultReference = this.resultInput?.value ?? composer.issue.resultReference ?? "";
+      if (composer.formReady) {
+        composer.issue.description = this.descriptionInput?.value ?? composer.issue.description ?? "";
+        composer.issue.resultReference = this.resultInput?.value ?? composer.issue.resultReference ?? "";
+        composer.issue.handoff = this.readComposerHandoff(composer.issue);
+      }
       return {
         issue: structuredClone(composer.issue),
         mode: composer.mode, returnView: composer.returnView,
@@ -3051,7 +3073,7 @@
         this.renderPreviewTools(element, Boolean(options.preservePreview));
         this.renderUiEditor(null);
       }
-      if (this.currentInspection) this.currentInspection.changeProposal = this.getPreviewProposal();
+      if (this.currentInspection) this.currentInspection.changeProposal = this.getPreviewProposal(element);
       if (options.compare !== false) this.compareSelected(element);
     }
 
@@ -3827,9 +3849,9 @@
       this.showToast("已应用到 " + this.previewTargets.size + " 个同类型元素（刷新可恢复）");
     }
 
-    getPreviewProposal() {
+    getPreviewProposal(element) {
       const state = this.previewState;
-      if (!state || !Object.keys(state.changes || {}).length) return null;
+      if (!state || !element || state.element !== element || !Object.keys(state.changes || {}).length) return null;
       return {
         version: 1,
         scope: this.previewTargets.size > 1 ? "same-type" : "element",
@@ -3888,7 +3910,8 @@
       const inspectionTarget = this.inspectMode === "annotation"
         ? (hoveredTarget || this.selected)
         : (this.selected || hoveredTarget);
-      const selectedTarget = this.measurementTarget?.isConnected && effectiveMeasurement
+      const isUiTrial = this.inspectMode === "ui" && this.getPreviewProposal(inspectionTarget);
+      const selectedTarget = !isUiTrial && this.measurementTarget?.isConnected && effectiveMeasurement
         ? this.measurementTarget
         : inspectionTarget;
       const transitionRect = issue ? null : regionOverride || effectiveMeasurement?.toRect || selectedTarget?.getBoundingClientRect();
@@ -3948,6 +3971,7 @@
         const id = this.createId("issue");
         const rect = regionOverride || element.getBoundingClientRect();
         const isRegion = Boolean(regionOverride);
+        const comparison = !isRegion && this.currentCompare?.element === element ? this.currentCompare : null;
         const issueDraft = {
           id,
           displayId: "UI-" + String(sequence).padStart(3, "0"),
@@ -3966,9 +3990,9 @@
           elementAnchor: isRegion ? this.regionAnchor(rect) : this.elementAnchor(element),
           webSnapshot: isRegion ? null : this.styleSnapshot(element),
           region: isRegion ? { ...rect } : null,
-          designSnapshot: this.currentCompare?.selectedNode ? structuredClone(this.currentCompare.selectedNode) : null,
-          diffs: this.currentCompare?.diffs ? structuredClone(this.currentCompare.diffs) : [],
-          changeProposal: this.getPreviewProposal(),
+          designSnapshot: comparison?.selectedNode ? structuredClone(comparison.selectedNode) : null,
+          diffs: comparison?.diffs ? structuredClone(comparison.diffs) : [],
+          changeProposal: isRegion ? null : this.getPreviewProposal(element),
           measurement: frozenMeasurement ? structuredClone(frozenMeasurement) : null,
           attachments: {},
           captureMetrics: { composerOpenedAt: new Date().toISOString() },
@@ -4139,7 +4163,7 @@
       if (!this.composer) return;
       const issue = this.composer.issue;
       this.composerId.textContent = issue.displayId;
-      this.composerElement.textContent = issue.region ? "自由框选 · " + Math.round(issue.region.width) + " × " + Math.round(issue.region.height) : (issue.elementAnchor.name || issue.elementAnchor.preferredSelector || "页面元素");
+      this.composerElement.textContent = issue.region ? "取证 · 自由框选 · " + Math.round(issue.region.width) + " × " + Math.round(issue.region.height) : "取证 · " + (issue.elementAnchor?.name || issue.elementAnchor?.preferredSelector || "页面元素");
       const compareSummary = issue.designSnapshot
         ? "已匹配 · " + (issue.designSnapshot.name || issue.designSnapshot.id) + " · " + (issue.diffs?.length || 0) + " 项差异"
         : this.session?.designSnapshot ? "未找到可靠匹配 · 可继续手工记录" : "未绑定设计";
@@ -4169,6 +4193,9 @@
       }
       this.descriptionInput.value = issue.description || "";
       if (this.resultInput) this.resultInput.value = issue.resultReference || "";
+      if (this.handoffTargetInput) this.handoffTargetInput.value = issue.handoff?.target || "";
+      if (this.handoffScopeInput) this.handoffScopeInput.value = issue.handoff?.scope || "";
+      if (this.handoffAcceptanceInput) this.handoffAcceptanceInput.value = issue.handoff?.acceptance || "";
       this.composer.formReady = true;
       this.composerError.textContent = "";
       this.saveButton.disabled = Boolean(this.composer.saving);
@@ -4178,6 +4205,15 @@
       this.renderComposerEvidence();
       this.saveButton.textContent = this.composer.mode === "edit" ? "保存修改" : "保存并继续";
       this.cancelComposerButton.textContent = "返回走查";
+    }
+
+    readComposerHandoff(issue) {
+      const saved = issue?.handoff || {};
+      const target = String(this.handoffTargetInput?.value ?? saved.target ?? "").trim();
+      const selectedScope = this.handoffScopeInput?.value ?? saved.scope;
+      const scope = ["instance", "page", "global"].includes(selectedScope) ? selectedScope : "";
+      const acceptance = String(this.handoffAcceptanceInput?.value ?? saved.acceptance ?? "").trim();
+      return target || scope || acceptance ? { target, scope, acceptance } : null;
     }
 
     updateComposerControls() {
@@ -4359,6 +4395,7 @@
         title: description.trim() ? this.issueTitle(description, activeComposer.type) : "待补充描述",
         description,
         resultReference: activeComposer.formReady ? this.resultInput?.value ?? activeComposer.issue.resultReference ?? "" : activeComposer.issue.resultReference || "",
+        handoff: activeComposer.formReady ? this.readComposerHandoff(activeComposer.issue) : activeComposer.issue.handoff || null,
         updatedAt: new Date().toISOString()
       };
       const response = await this.sendMessage({ type: "UIDELTA_PUT_ISSUE", issue: draft });
@@ -4650,9 +4687,9 @@
         severity: this.normalizeSeverity(this.composer.severity),
         severitySource: "manual",
         priority: this.composer.priority || "queued",
-        changeProposal: this.getPreviewProposal() || this.composer.issue.changeProposal || null,
         description,
         resultReference: this.resultInput?.value ?? this.composer.issue.resultReference ?? "",
+        handoff: this.readComposerHandoff(this.composer.issue),
         title: this.issueTitle(description, this.composer.type),
         captureMetrics: this.composer.mode === "create" ? {
           ...(this.composer.issue.captureMetrics || {}),
@@ -4662,13 +4699,14 @@
       };
       const choices = Array.from(this.shadow.querySelectorAll(".segment"));
       activeComposer.controlsLocked = true;
-      const originalReadOnly = this.descriptionInput.readOnly;
-      const resultReadOnly = this.resultInput?.readOnly;
+      const textInputs = [this.descriptionInput, this.resultInput, this.handoffTargetInput, this.handoffAcceptanceInput].filter(Boolean);
+      const readOnly = textInputs.map((input) => input.readOnly);
+      const scopeDisabled = this.handoffScopeInput?.disabled;
       const disabled = choices.map((select) => select.disabled);
       const originalReferenceDisabled = this.referenceInput?.disabled;
       const originalDescriptionImageDisabled = this.descriptionImageInput?.disabled;
-      this.descriptionInput.readOnly = true;
-      if (this.resultInput) this.resultInput.readOnly = true;
+      textInputs.forEach((input) => { input.readOnly = true; });
+      if (this.handoffScopeInput) this.handoffScopeInput.disabled = true;
       choices.forEach((select) => { select.disabled = true; });
       if (this.referenceInput) this.referenceInput.disabled = true;
       if (this.descriptionImageInput) this.descriptionImageInput.disabled = true;
@@ -4677,8 +4715,8 @@
         response = await this.sendMessage({ type: "UIDELTA_PUT_ISSUE", issue });
       } finally {
         activeComposer.controlsLocked = false;
-        this.descriptionInput.readOnly = originalReadOnly;
-        if (this.resultInput) this.resultInput.readOnly = resultReadOnly;
+        textInputs.forEach((input, index) => { input.readOnly = readOnly[index]; });
+        if (this.handoffScopeInput) this.handoffScopeInput.disabled = scopeDisabled;
         choices.forEach((select, index) => { select.disabled = disabled[index]; });
         if (this.referenceInput) this.referenceInput.disabled = originalReferenceDisabled;
         if (this.descriptionImageInput) this.descriptionImageInput.disabled = originalDescriptionImageDisabled;
@@ -5765,11 +5803,15 @@
         title: issue.title,
         description: issue.description,
         resultReference: issue.resultReference || "",
+        handoff: issue.handoff || null,
         type: issue.type,
         priority: issue.priority,
         severity: issue.severity,
         page: issue.pageSnapshot?.url || issue.pageSnapshot?.route || "",
-        element: issue.elementAnchor?.preferredSelector || issue.elementAnchor?.accessibleName || issue.elementAnchor?.name || "",
+        viewport: issue.evidenceCapture?.viewport || issue.pageSnapshot?.viewport || null,
+        element: issue.region || issue.captureMode === "region"
+          ? "自由框选区域（仅截图范围）"
+          : issue.elementAnchor?.preferredSelector || issue.elementAnchor?.accessibleName || issue.elementAnchor?.name || "",
         actual: issue.webSnapshot || null,
         expected: issue.designSnapshot || null,
         diffs: issue.diffs || [],
@@ -5780,7 +5822,7 @@
       const intro = [
         "# UIDelta 修复交接",
         "",
-        "请基于以下 Issue 修复当前页面。先查看每个问题的 context/detail 截图与元素锚点；不要臆测未提供的设计规格。完成后逐项说明修改的文件、实现方式和验证结果。",
+        "先对照每条问题的修改对象、范围、期望结果和验收条件。元素锚点和截图用于取证。目标不明确时标为待确认，继续处理其余问题。按原编号回复实际复核结果。",
         "",
         "可下载完整证据包以取得 PNG 截图与 issues.json。以下为便于直接粘贴的结构化摘要：",
         "```json",
@@ -5951,6 +5993,7 @@
         title: issue.title,
         description: issue.description,
         resultReference: issue.resultReference || "",
+        handoff: issue.handoff || null,
         attachments: issue.attachments || {},
         type: issue.type,
         severity: issue.severity,
@@ -5959,7 +6002,8 @@
         actual: issue.webSnapshot,
         expected: issue.designSnapshot,
         diffs: issue.diffs || [],
-        measurement: issue.measurement || null
+        measurement: issue.measurement || null,
+        changeProposal: issue.changeProposal || null
       }, null, 2));
       this.showToast(issue.displayId + " 已复制");
     }

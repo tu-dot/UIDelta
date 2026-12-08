@@ -6,7 +6,7 @@ body:
     id: version
     attributes:
       label: UIDelta and Chrome versions / 版本
-      placeholder: UIDelta 0.9.4, Chrome …, macOS / Windows …
+      placeholder: UIDelta 0.9.5, Chrome …, macOS / Windows …
     validations:
       required: true
   - type: textarea

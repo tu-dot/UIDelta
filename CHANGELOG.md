@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.5 — 2026-12-08
+
+- Keeps issue numbers consistent across the HTML report, ZIP evidence and exported status.
+- Separates the evidence location from the change target. Records the scope, expected result and acceptance criteria, and shows the captured viewport alongside the handoff summary.
+- Shows original and preview values in the ZIP report. Keeps existing review records compatible and highlights details that need confirmation.
+- Gives Codex and other coding agents a per-issue workflow for reproducing, updating and verifying changes.
+
 ## 0.9.4 preview update — 2026-09-09
 
 - Keeps saved issue pins visible and aligned while browsing, switching modes, scrolling and changing routes.

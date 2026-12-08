@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "UIDelta · UI 走查记录",
-  "version": "0.9.4",
+  "version": "0.9.5",
   "description": "面向 UI 设计师的页面走查、问题记录与证据导出工具。",
   "permissions": [
     "activeTab",

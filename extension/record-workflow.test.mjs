@@ -748,6 +748,36 @@ test("参考图片仍保留独立预览与删除数据契约", async () => {
   assert.deepEqual(env.previews[0], ["reference-a", "参考图片"]);
 });
 
+test("UI 试改记录应用样式的容器，测距的子元素只作为测量端点", async () => {
+  const env = harness();
+  const rect = { left: 0, top: 0, right: 120, bottom: 60, width: 120, height: 60 };
+  const container = { name: "container", isConnected: true, getBoundingClientRect: () => rect };
+  const child = { name: "child", isConnected: true, getBoundingClientRect: () => rect };
+  const measurement = { from: { name: "container" }, to: { name: "child" }, segments: [] };
+  const review = env.review({
+    enabled: true, browseMode: true, inspectMode: "ui", session: { id: "session-a", status: "active" }, issues: [],
+    selected: container, measurementTarget: child, currentMeasurement: measurement,
+    currentCompare: { element: child, selectedNode: { id: "unrelated-node" }, diffs: [{ property: "fontSize" }] },
+    previewState: { element: container, before: { gap: "24px" }, changes: { gap: "16px" } },
+    previewTargets: new Set([container]), captureTargets: new Map(), captureEpoch: 0,
+    sendMessage: async () => ({ ok: true, sequence: 1 }),
+    shadowSelectorPath: (element) => [element.name], pageSnapshot: () => ({}),
+    elementAnchor: (element) => ({ name: element.name }), styleSnapshot: () => ({}),
+    createId: (kind) => kind, preserveFocusAppearance: () => () => {},
+    lockComposerOverlay() {}, captureEvidence: async () => {}, persistTabContext() {}
+  });
+
+  await review.openComposer();
+
+  const issue = review.composer.issue;
+  assert.equal(issue.elementAnchor.name, "container");
+  assert.deepEqual(issue.measurement, measurement);
+  assert.equal(issue.changeProposal.changes[0].after, "16px");
+  assert.equal(issue.designSnapshot, null, "其他元素的 Figma 节点不能成为本条的修改依据");
+  assert.equal(issue.diffs.length, 0);
+  assert.equal(review.getPreviewProposal(child), null);
+});
+
 test("等待截图期间继续编辑，最终提交最新描述和选项并完成保存", async () => {
   const env = savingHarness();
   const { editor } = env;
@@ -762,6 +792,9 @@ test("等待截图期间继续编辑，最终提交最新描述和选项并完�
   assert.equal(env.requests.length, 0, "截图完成前不应提交初稿");
 
   editor.descriptionInput.value = "  等截图时修订的最终描述\n补充复现步骤。  ";
+  editor.handoffTargetInput = { value: "详情抽屉" };
+  editor.handoffScopeInput = { value: "page" };
+  editor.handoffAcceptanceInput = { value: "切换标签页后，抽屉左右边缘位置不变" };
   editor.setComposerChoice("type", "functional");
   editor.setComposerChoice("priority", "immediate");
   editor.setComposerChoice("severity", "blocked");
@@ -776,6 +809,9 @@ test("等待截图期间继续编辑，最终提交最新描述和选项并完�
   assert.equal(message.issue.priority, "immediate");
   assert.equal(message.issue.severity, "blocked");
   assert.equal(message.issue.reviewStatus, "accepted");
+  assert.equal(message.issue.handoff.target, "详情抽屉");
+  assert.equal(message.issue.handoff.scope, "page");
+  assert.equal(message.issue.handoff.acceptance, "切换标签页后，抽屉左右边缘位置不变");
   assert.equal(message.issue.displayId, "FN-007");
   env.requests[0].resolve({ ok: true, issue: message.issue });
   await saving;

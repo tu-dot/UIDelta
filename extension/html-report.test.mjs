@@ -24,18 +24,29 @@ const assets = [
 ].map(asset => ({ ...asset, issueId: 'i1' }));
 const build = (issues = [issue()], evidence = assets) => worker.buildHtmlReport({ id: 's1', name: '项目管理平台' }, issues, evidence, '2026-09-04T07:12:00Z');
 
-test('报告编号从 1 连续排列，保留原编号映射且不更改存储 ID', async () => {
+test('报告和证据预览使用原编号，保留筛选后不连续的编号和存储 ID', async () => {
   const input = [issue({displayId:'UI-013',sequence:13}),issue({id:'i2',displayId:'UI-015',sequence:15}),issue({id:'i3',type:'content',displayId:'CT-027',sequence:27})];
   const before = JSON.stringify(input);
   const html = await build(input);
   const ui = domHarness(html);
   const cards = ui.all('.issue');
-  assert.deepEqual(cards.map(card=>card.dataset.displayId),['UI-001','UI-002','CT-003']);
+  assert.deepEqual(cards.map(card=>card.dataset.displayId),['UI-013','UI-015','CT-027']);
   assert.deepEqual(cards.map(card=>card.dataset.id),['i1','i2','i3']);
-  assert.match(html,/UI-013（对应原截图与证据包）/);
-  assert.match(html,/CT-027（对应原截图与证据包）/);
-  assert.ok(cards[0].dataset.search.includes('ui-001')&&cards[0].dataset.search.includes('ui-013'));
+  assert.match(html,/aria-label="查看 UI-013 全景截图"/);
+  assert.ok(cards[1].dataset.search.includes('ui-015'));
   assert.equal(JSON.stringify(input),before);
+});
+
+test('验收摘要和视口直接可读，框选标记不显示为 DOM 选择器', async () => {
+  const html = await build([issue({
+    region: { left: 40, top: 90, width: 240, height: 70 }, elementAnchor: { preferredSelector: '[uidelta-region]' },
+    pageSnapshot: { viewport: { width: 1674, height: 947 } },
+    resultReference: '8px → 16px', handoff: { target: '卡片标题下方间距', scope: 'page', acceptance: '同一视口下实测为 16px' }
+  })]);
+  const ui = domHarness(html);
+  assert.match(ui.$('.changes').textContent, /交付信息齐全.*修改对象卡片标题下方间距.*改动范围当前页面.*期望结果8px → 16px.*验收条件同一视口下实测为 16px/s);
+  assert.match(ui.$('.facts').textContent, /1674 × 947 CSS px/);
+  assert.doesNotMatch(html, /uidelta-region/);
 });
 
 test('结果文字安全显示并可搜索，问题附图和结果图用途区分', async () => {
@@ -133,7 +144,7 @@ test('离线报告去重复与空占位，关键尺寸只出现一次，技术�
   assert.equal(ui.$('.facts').textContent.match(/244.75/g).length, 1);
   assert.match(ui.$('.facts').textContent, /X 0 · Y -12/);
   assert.ok(!('open' in ui.$('.technical').attributes));
-  assert.match(ui.$('.technical').textContent, /定位.*布局.*文字与外观/s);
+  assert.match(ui.$('.technical').textContent, /取证位置.*布局.*文字与外观/s);
   assert.doesNotMatch(html, /未提供本地试改建议|无设计差异数据|未填写描述|导出于/);
   assert.doesNotMatch(html, /onclick=|requestFullscreen|<script src=|<link[^>]+href=/);
 });
@@ -229,6 +240,7 @@ test('状态 JSON 保持 v1 契约；下载链接清理，失败可提示', asyn
   const data = JSON.parse(await ui.objects[0].text());
   assert.equal(data.schemaVersion, 1); assert.equal(data.source, 'UIDelta HTML report');
   assert.deepEqual(data.status, {i1:true});
+  assert.deepEqual(data.issueNumbers, {i1:'UI-001'});
   assert.equal(ui.downloads[0].download, 'uidelta-report-status.json');
   assert.equal(ui.downloads[0].parentElement, null);
   ui.timers.forEach(fn => fn()); assert.deepEqual(ui.revoked,['blob:report']);

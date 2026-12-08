@@ -1,8 +1,8 @@
 # 安装 UIDelta / Install UIDelta
 
-UIDelta v0.9.4 是开发者预览版，通过 Chrome 加载已解压扩展安装，尚未上架 Chrome Web Store。
+UIDelta v0.9.5 是开发者预览版，通过 Chrome 加载已解压扩展安装，尚未上架 Chrome Web Store。
 
-1. 下载并解压 `UIDelta-v0.9.4.zip`。
+1. 下载并解压 `UIDelta-v0.9.5.zip`。
 2. 在 Chrome 地址栏输入 `chrome://extensions`。
 3. 开启页面右上角的「开发者模式 / Developer mode」。
 4. 点击「加载已解压的扩展程序 / Load unpacked」。选择包含 `manifest.json` 的 **UIDelta** 文件夹。使用 Git 源码则选择 **extension/**。

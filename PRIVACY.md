@@ -1,6 +1,6 @@
 # Privacy and permissions / 隐私与权限
 
-Applies to UIDelta v0.9.4. Updated 2026-09-03.
+Applies to UIDelta v0.9.5. Updated 2026-09-03.
 
 UIDelta has no account system, analytics, remote backend or external API integration. The extension does not upload review data. Its `fetch()` calls convert locally generated data URLs to blobs for capture/export; they are not external network requests.
 

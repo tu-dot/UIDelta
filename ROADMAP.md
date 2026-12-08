@@ -2,7 +2,7 @@
 
 This is a direction of travel, not a dated delivery promise.
 
-## Available in v0.9.4
+## Available in v0.9.5
 
 - DOM inspection, spacing measurement and local style previews
 - Element and region issue recording with evidence

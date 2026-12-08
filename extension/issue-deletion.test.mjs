@@ -311,7 +311,8 @@ function databaseHarness({status = 'active', failAsset = false, locked = false} 
     positiveSafeInteger:(v,f)=>Number.isSafeInteger(Number(v)) && Number(v)>0?Number(v):f});
   const source = worker.slice(worker.indexOf('async function deleteIssue('),worker.indexOf('async function captureEvidence('))
     + worker.slice(worker.indexOf('function restoreExpiredFinalizationInStore('),worker.indexOf('async function cleanupStaleCompletedSessions('))
-    + worker.slice(worker.indexOf('function normalizeOrigin('),worker.indexOf('async function findLatestActiveSessionForSender('));
+    + worker.slice(worker.indexOf('function normalizeOrigin('),worker.indexOf('async function findLatestActiveSessionForSender('))
+    + worker.slice(worker.indexOf('const HANDOFF_SCOPES'),worker.indexOf('function buildHandoffSummary('));
   vm.runInContext(source + worker.slice(worker.indexOf('async function reserveIssueSequence('),worker.indexOf('async function deleteIssue(')),context);
   return {context, get tables(){return tables;},get transactions(){return transactions;}};
 }

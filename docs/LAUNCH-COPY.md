@@ -22,7 +22,7 @@ HTML 用来查看、跟进。XLSX 用来整理、排期。ZIP 带上报告、元
 
 把一句「这里不对」，变成一份开发看得懂的走查报告。
 
-免费开源，无需账号，数据留在本地。当前是 v0.9.4 开发者预览版，需要在 Chrome 中手动加载。
+免费开源，无需账号，数据留在本地。当前是 v0.9.5 开发者预览版，需要在 Chrome 中手动加载。
 
 欢迎拿一个真实页面试试，也欢迎把不顺手的地方告诉我。
 
@@ -53,7 +53,7 @@ UIDelta brings three steps together: measure the page, record the issue with scr
 
 Share an HTML report, organize fixes in XLSX, or give a ZIP to a developer or coding agent working in your project. The agent needs source access, a runnable environment and permission to edit. Changes still need to be checked.
 
-Free and open source. No account. Review data stays in your browser. v0.9.4 is a developer preview installed as an unpacked Chrome extension.
+Free and open source. No account. Review data stays in your browser. v0.9.5 is a developer preview installed as an unpacked Chrome extension.
 
 Try it on a page you're reviewing. I'd like to hear where it helps and where it gets in the way.
 

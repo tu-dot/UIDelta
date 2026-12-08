@@ -1,6 +1,6 @@
 <h1 align="center">UIDelta</h1>
 <p align="center"><strong>看见问题。说清怎么改。</strong></p>
-<p align="center"><a href="README.en.md">English</a> · <a href="https://tu-dot.github.io/UIDelta/">产品官网</a> · <a href="https://tu-dot.github.io/UIDelta/downloads/UIDelta-v0.9.4.zip">免费下载</a> · <a href="LICENSE">MIT 开源</a></p>
+<p align="center"><a href="README.en.md">English</a> · <a href="https://tu-dot.github.io/UIDelta/">产品官网</a> · <a href="https://tu-dot.github.io/UIDelta/downloads/UIDelta-v0.9.5.zip">免费下载</a> · <a href="LICENSE">MIT 开源</a></p>
 
 ![UIDelta：看见问题。说清怎么改。](brand/cover-16x9.png)
 
@@ -52,9 +52,9 @@
 
 ## 从下一次走查开始。
 
-当前版本 **v0.9.4 · 开发者预览版**，通过 Chrome 手动加载，尚未上架扩展商店。
+当前版本 **v0.9.5 · 开发者预览版**，通过 Chrome 手动加载，尚未上架扩展商店。
 
-1. [下载插件 ZIP](https://tu-dot.github.io/UIDelta/downloads/UIDelta-v0.9.4.zip)，解压。
+1. [下载插件 ZIP](https://tu-dot.github.io/UIDelta/downloads/UIDelta-v0.9.5.zip)，解压。
 2. 打开 `chrome://extensions`，开启「开发者模式」。点击「加载已解压的扩展程序」，选择包含 `manifest.json` 的 **UIDelta** 文件夹。
 3. 固定插件并刷新目标网页。点击 UIDelta 图标，或按 **Option / Alt + Shift + I** 开始。
 

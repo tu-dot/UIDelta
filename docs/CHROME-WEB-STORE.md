@@ -12,7 +12,7 @@
 
 ## 上传包
 
-文件：`release/webstore/UIDelta-v0.9.4-chrome-web-store.zip`
+文件：`release/webstore/UIDelta-v0.9.5-chrome-web-store.zip`
 
 重新生成：
 
@@ -36,7 +36,7 @@ npm run build:webstore
 ### 基础信息
 
 - 当前包名称：UIDelta · UI 走查记录
-- 当前版本：0.9.4
+- 当前版本：0.9.5
 - 当前简短说明：面向 UI 设计师的页面走查、问题记录与证据导出工具。
 - 详细介绍可参考 `docs/marketing/STORE-LISTING.zh-CN.md`；该文件的名称是文案提案，实际上传名称来自 manifest。如需改名，应同步修改 manifest 后重新打包。
 - 单一用途：在用户选择的网页上进行视觉走查，查看元素样式与间距，记录问题和截图，并导出走查证据供协作处理。

@@ -42,7 +42,7 @@ async function testZipContract() {
 async function testManifestContract() {
   const manifest = JSON.parse(await read("manifest.json"));
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.version, "0.9.4");
+  assert.equal(manifest.version, "0.9.5");
   assert.equal(manifest.background.type, "module");
   for (const permission of ["activeTab", "scripting", "storage", "tabs", "downloads", "unlimitedStorage"]) {
     assert.ok(manifest.permissions.includes(permission), `缺少权限 ${permission}`);
